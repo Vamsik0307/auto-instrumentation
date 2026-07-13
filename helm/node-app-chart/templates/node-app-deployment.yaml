@@ -1,0 +1,104 @@
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+
+  name: {{ include "node-app-chart.fullname" . }}
+
+spec:
+
+  replicas: {{ .Values.nodeApp.replicaCount }}
+
+  selector:
+
+    matchLabels:
+
+      app: node-app
+
+
+  template:
+
+    metadata:
+
+      labels:
+
+        app: node-app
+
+
+    spec:
+
+      containers:
+
+      - name: node-app
+
+        image: "{{ .Values.nodeApp.image.repository }}:{{ .Values.nodeApp.image.tag }}"
+
+
+        resources:
+
+{{ toYaml .Values.nodeApp.resources | indent 10 }}
+
+
+        ports:
+
+        - containerPort: {{ .Values.nodeApp.containerPort }}
+
+
+        startupProbe:
+
+          httpGet:
+
+            path: /
+
+            port: {{ .Values.nodeApp.containerPort }}
+
+          failureThreshold: {{ .Values.nodeApp.probes.startup.failureThreshold }}
+
+          periodSeconds: {{ .Values.nodeApp.probes.startup.periodSeconds }}
+
+
+        livenessProbe:
+
+          httpGet:
+
+            path: /
+
+            port: {{ .Values.nodeApp.containerPort }}
+
+          initialDelaySeconds: {{ .Values.nodeApp.probes.liveness.initialDelaySeconds }}
+
+          periodSeconds: {{ .Values.nodeApp.probes.liveness.periodSeconds }}
+
+          timeoutSeconds: {{ .Values.nodeApp.probes.liveness.timeoutSeconds }}
+
+          failureThreshold: {{ .Values.nodeApp.probes.liveness.failureThreshold }}
+
+
+        readinessProbe:
+
+          httpGet:
+
+            path: /
+
+            port: {{ .Values.nodeApp.containerPort }}
+
+          initialDelaySeconds: {{ .Values.nodeApp.probes.readiness.initialDelaySeconds }}
+
+          periodSeconds: {{ .Values.nodeApp.probes.readiness.periodSeconds }}
+
+          timeoutSeconds: {{ .Values.nodeApp.probes.readiness.timeoutSeconds }}
+
+          failureThreshold: {{ .Values.nodeApp.probes.readiness.failureThreshold }}
+
+
+        env:
+
+        - name: DB_URL
+
+          valueFrom:
+
+            secretKeyRef:
+
+              name: app-secret
+
+              key: DB_URL

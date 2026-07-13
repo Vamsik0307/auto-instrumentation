@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-config
+data:
+  INTERVAL_MS: "20"
+  SERVER_URL: "http://node-app:8081"

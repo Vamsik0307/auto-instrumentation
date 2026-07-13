@@ -1,0 +1,88 @@
+---
+# Source: auto-instrumentation/templates/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: node-app
+  labels:
+    app: node-app
+spec:
+  type: ClusterIP
+  ports:
+    - port: 8081
+      targetPort: 8081
+      protocol: TCP
+      name: http
+  selector:
+    app: node-app
+
+---
+# Source: auto-instrumentation/templates/deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: node-app
+  labels:
+    app: node-app
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: node-app
+  template:
+    metadata:
+      labels:
+        app: node-app
+    spec:
+      containers:
+        - name: node-app
+          image: "vkrishna0307/node-app:latest"
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8081
+          env:
+            - name: DB_URL
+              value: mongodb+srv://guruprasad:MXCWck99D4dzWbVx@cluster0.ojk1a.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0
+---
+# Source: auto-instrumentation/templates/deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: request-generator
+  labels:
+    app: request-generator
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: request-generator
+  template:
+    metadata:
+      labels:
+        app: request-generator
+    spec:
+      containers:
+        - name: request-generator
+          image: "vkrishna0307/request-image:latest"
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: INTERVAL_MS
+              value: "2000"
+            - name: SERVER_URL
+              value: http://node-app:8081
+---
+# Source: auto-instrumentation/templates/tests/test-connection.yaml
+apiVersion: v1
+kind: Pod
+metadata:
+  name: "node-app-test-connection"
+  annotations:
+    "helm.sh/hook": test
+spec:
+  containers:
+    - name: wget
+      image: busybox
+      command: ['wget']
+      args: ['node-app:8081']
+  restartPolicy: Never
+

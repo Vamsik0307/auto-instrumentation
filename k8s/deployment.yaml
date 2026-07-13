@@ -1,0 +1,98 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: node-app
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: node-app
+  template:
+    metadata:
+      labels:
+        app: node-app
+    spec:
+      containers:
+      - name: node-app
+        image: vkrishna0307/node-app:latest
+        resources:
+          requests:
+            memory: "250Mi"
+            cpu: "256m"
+          limits:
+            memory: "500Mi"
+            cpu: "512m"
+        ports:
+        - containerPort: 8081
+        startupProbe:
+          httpGet:
+            path: /
+            port: 8081
+          failureThreshold: 30
+          periodSeconds: 10
+        livenessProbe:
+          httpGet:
+            path: /
+            port: 8081
+          initialDelaySeconds: 20
+          periodSeconds: 15
+          timeoutSeconds: 5
+          failureThreshold: 6
+        readinessProbe:
+          httpGet:
+            path: /
+            port: 8081
+          initialDelaySeconds: 10
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 6
+        env:
+        - name: DB_URL
+          valueFrom:
+            secretKeyRef:
+              name: app-secret
+              key: DB_URL
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: node-app
+spec:
+  selector:
+    app: node-app
+  ports:
+  - port: 8081
+    targetPort: 8081
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: request-generator
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: request-generator
+  template:
+    metadata:
+      labels:
+        app: request-generator
+    spec:
+      containers:
+      - name: request-generator
+        image: vkrishna0307/request-image:latest
+        resources:
+          requests:
+            memory: "250Mi"
+            cpu: "256m"
+          limits:
+            memory: "500Mi"
+            cpu: "512m"
+        env:
+        - name: INTERVAL_MS
+          value: "20"
+        - name: SERVER_URL
+          value: "http://node-app:8081"
+

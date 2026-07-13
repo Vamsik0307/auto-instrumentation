@@ -1,0 +1,116 @@
+nodeApp:
+
+  replicaCount: 1
+
+  image:
+    repository: vkrishna0307/node-app
+    tag: latest
+    pullPolicy: Always
+
+  containerPort: 8081
+
+  resources:
+    requests:
+      memory: 250Mi
+      cpu: 256m
+    limits:
+      memory: 500Mi
+      cpu: 512m
+
+
+  probes:
+
+    startup:
+      failureThreshold: 30
+      periodSeconds: 10
+
+    liveness:
+      initialDelaySeconds: 20
+      periodSeconds: 15
+      timeoutSeconds: 5
+      failureThreshold: 6
+
+    readiness:
+      initialDelaySeconds: 10
+      periodSeconds: 10
+      timeoutSeconds: 5
+      failureThreshold: 6
+
+
+service:
+
+  port: 8081
+  targetPort: 8081
+
+
+requestGenerator:
+
+  replicaCount: 1
+
+  image:
+
+    repository: vkrishna0307/request-image
+    tag: latest
+    pullPolicy: Always
+
+  resources:
+
+    requests:
+      memory: 250Mi
+      cpu: 256m
+
+    limits:
+      memory: 500Mi
+      cpu: 512m
+
+
+  intervalMs: "20"
+
+
+mongodb:
+
+  replicaCount: 1
+
+  image:
+
+    repository: mongo
+    tag: latest
+
+  port: 27017
+
+  storage:
+    size: 1Gi
+
+
+config:
+
+  intervalMs: "3"
+
+  serverUrl: http://node-app:8081
+
+
+secret:
+
+  dbUrl: mongodb://mongodb:27017
+
+
+ingress:
+
+  enabled: true
+
+  className: nginx
+
+  host: node-app.local
+
+
+hpa:
+
+  enabled: true
+
+  minReplicas: 1
+
+  maxReplicas: 3
+
+  cpu:
+
+    utilization: 50

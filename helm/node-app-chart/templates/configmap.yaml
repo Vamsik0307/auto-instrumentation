@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: ConfigMap
+
+metadata:
+
+  name: app-config
+
+
+data:
+
+  INTERVAL_MS: "{{ .Values.config.intervalMs }}"
+
+  SERVER_URL: "{{ .Values.config.serverUrl }}"

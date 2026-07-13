@@ -1,0 +1,53 @@
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+
+  name: request-generator
+
+
+spec:
+
+  replicas: {{ .Values.requestGenerator.replicaCount }}
+
+
+  selector:
+
+    matchLabels:
+
+      app: request-generator
+
+
+  template:
+
+    metadata:
+
+      labels:
+
+        app: request-generator
+
+
+    spec:
+
+      containers:
+
+      - name: request-generator
+
+        image: "{{ .Values.requestGenerator.image.repository }}:{{ .Values.requestGenerator.image.tag }}"
+
+
+        resources:
+
+{{ toYaml .Values.requestGenerator.resources | indent 10 }}
+
+
+        env:
+
+        - name: INTERVAL_MS
+
+          value: "{{ .Values.requestGenerator.intervalMs }}"
+
+
+        - name: SERVER_URL
+
+          value: "{{ .Values.config.serverUrl }}"
